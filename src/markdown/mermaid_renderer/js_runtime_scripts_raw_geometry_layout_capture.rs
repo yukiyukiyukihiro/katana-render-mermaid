@@ -86,3 +86,17 @@ fn capture_direct(
     add_layout_binding_fields(&mut record, "vendor-direct", request, &render_input);
     Ok(record)
 }
+
+#[cfg(test)]
+mod error_tests {
+    use super::capture_layout_fixture;
+
+    #[test]
+    fn rejects_empty_layout_metric_labels_with_path() {
+        let result = capture_layout_fixture(("empty-labels", "unused", &[]));
+        assert_eq!(
+            result,
+            Err("layout metric labels must be non-empty for empty-labels".to_string())
+        );
+    }
+}

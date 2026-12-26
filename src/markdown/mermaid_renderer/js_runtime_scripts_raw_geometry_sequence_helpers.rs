@@ -106,6 +106,10 @@ pub(super) fn verify_svg_root(path: &str, label: &str, svg: &str) -> Result<(), 
     Ok(())
 }
 
+#[cfg(test)]
+#[path = "js_runtime_scripts_raw_geometry_sequence_helpers_error_tests.rs"]
+mod error_tests;
+
 fn capture_record(
     path: &str,
     source: String,

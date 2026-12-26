@@ -114,11 +114,15 @@ fn audit_ishikawa_svg_metrics(
 ) -> Result<(crate::markdown::svg_rasterize::SvgTextRunMetrics, Value), String> {
     let measure = || SvgRasterizeOps::measure_svg_text_metrics(text, family, size, weight, italic);
     #[cfg(target_os = "macos")]
-    let (metrics, audit) = SvgRasterizeOps::with_actual_font_source_audit(measure)
-        .map_err(|error| error.to_string())?;
+    let (metrics, audit) =
+        SvgRasterizeOps::with_actual_font_source_audit(measure).map_err(audit_error_message)?;
     #[cfg(not(target_os = "macos"))]
     let (metrics, audit) = (measure(), Value::Null);
-    Ok((metrics.map_err(|error| error.to_string())?, audit))
+    Ok((metrics.map_err(audit_error_message)?, audit))
+}
+
+fn audit_error_message(error: impl std::fmt::Display) -> String {
+    error.to_string()
 }
 
 fn assert_bridge_metrics_match(
@@ -147,3 +151,7 @@ fn assert_bridge_metrics_match(
     }
     Ok(())
 }
+
+#[cfg(test)]
+#[path = "js_runtime_native_width_ishikawa_audit_error_tests.rs"]
+mod audit_error_tests;

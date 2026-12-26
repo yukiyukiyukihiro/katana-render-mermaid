@@ -50,3 +50,63 @@ fn assert_selected_labels(
     }
     Ok(())
 }
+
+#[cfg(test)]
+mod error_tests {
+    use super::assert_selected_metrics;
+    use serde_json::json;
+
+    #[test]
+    fn rejects_changed_metric_mode() {
+        let result = assert_selected_metrics(
+            "mode-mismatch",
+            &["label"],
+            &json!({
+                "svgMetricObservationMode": "all",
+                "svgMetricLabels": ["label"],
+            }),
+        );
+        assert_eq!(
+            result,
+            Err("selected metric mode changed for mode-mismatch".to_string())
+        );
+    }
+
+    #[test]
+    fn rejects_changed_metric_counts() {
+        let result = assert_selected_metrics(
+            "count-mismatch",
+            &["label"],
+            &json!({
+                "svgMetricObservationMode": "selected",
+                "svgMetricLabels": ["label"],
+                "svgFontMetricObservations": [{"args": ["label"]}],
+                "selectedMetricCalls": 2,
+                "selectedMetricDuplicateCalls": 0,
+            }),
+        );
+        assert_eq!(
+            result,
+            Err("selected metric counts changed for count-mismatch".to_string())
+        );
+    }
+
+    #[test]
+    fn rejects_unobserved_metric_labels() {
+        let result = assert_selected_metrics(
+            "label-mismatch",
+            &["expected"],
+            &json!({
+                "svgMetricObservationMode": "selected",
+                "svgMetricLabels": ["expected"],
+                "svgFontMetricObservations": [{"args": ["observed"]}],
+                "selectedMetricCalls": 1,
+                "selectedMetricDuplicateCalls": 0,
+            }),
+        );
+        assert_eq!(
+            result,
+            Err("selected metric label was not observed: expected".to_string())
+        );
+    }
+}

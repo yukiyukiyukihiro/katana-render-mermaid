@@ -150,9 +150,17 @@ where
     D: serde::Deserializer<'de>,
 {
     let value = <f64 as serde::Deserialize>::deserialize(deserializer)?;
+    finite_optional_metric(value).map_err(serde::de::Error::custom)
+}
+
+fn finite_optional_metric(value: f64) -> Result<Option<f64>, &'static str> {
     if value.is_finite() {
         Ok(Some(value))
     } else {
-        Err(serde::de::Error::custom("metric value is not finite"))
+        Err("metric value is not finite")
     }
 }
+
+#[cfg(test)]
+#[path = "js_runtime_scripts_raw_geometry_sequence_metric_trace_failure_tests.rs"]
+mod failure_tests;
