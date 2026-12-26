@@ -49,6 +49,7 @@ globalThis.mermaid = {
 };
 "##;
 
+#[cfg(target_os = "macos")]
 pub(super) const SVG_PRIMARY_FONT_STRUT_FIXTURE: &str = r##"
 globalThis.mermaid = {
   initialize() {},
