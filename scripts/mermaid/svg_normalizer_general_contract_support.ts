@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { createContext, runInContext } from "node:vm";
+import { readSharedDomScript } from "./shared-dom-source";
 import { MermaidRuntimeScripts } from "./official-renderer-i18n";
 
 const NORMALIZER_SOURCES = MermaidRuntimeScripts.paths().map((filePath) =>
@@ -76,11 +77,7 @@ export function htmlParserResult(
 ): string {
   const context = createContext({ document: {}, input, __katanaMermaidDiagramType: diagramType });
   for (const name of ["browser_globals.js", "dom_node.js", "dom_html.js"]) {
-    const source = readFileSync(
-      new URL(`../../src/markdown/mermaid_renderer/js_runtime/${name}`, import.meta.url),
-      "utf8",
-    );
-    runInContext(source, context);
+    runInContext(readSharedDomScript(name), context);
   }
   return requireStringResult(runInContext(expression, context));
 }
@@ -113,11 +110,7 @@ export function serializationResult(expression: string, input: string): string {
     "dom_layout_prototype.js",
     "dom_document.js",
   ]) {
-    const source = readFileSync(
-      new URL(`../../src/markdown/mermaid_renderer/js_runtime/${name}`, import.meta.url),
-      "utf8",
-    );
-    runInContext(source, context);
+    runInContext(readSharedDomScript(name), context);
   }
   return requireStringResult(runInContext(expression, context));
 }

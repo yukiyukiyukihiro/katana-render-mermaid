@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { createContext, runInContext } from "node:vm";
+import { readSharedDomScript } from "./shared-dom-source";
 
 const RUNTIME_DIRECTORY = new URL(
   "../../src/markdown/mermaid_renderer/js_runtime/",
@@ -9,9 +10,8 @@ const RUNTIME_DIRECTORY = new URL(
 
 function nativeRuntimeGate(source: string | null, drawio: boolean): boolean {
   const context = createContext({ KatanaNode: class {}, sourceInput: source });
-  for (const name of ["mermaid_diagram_type.js", "dom_text_measure.js"]) {
-    runInContext(readFileSync(new URL(name, RUNTIME_DIRECTORY), "utf8"), context);
-  }
+  runInContext(readFileSync(new URL("mermaid_diagram_type.js", RUNTIME_DIRECTORY), "utf8"), context);
+  runInContext(readSharedDomScript("dom_text_measure.js"), context);
   if (source !== null) {
     runInContext(
       "globalThis.__katanaMermaidDiagramType = katanaMermaidDiagramType(sourceInput)",
