@@ -12,6 +12,8 @@ const runtimeScriptNames = MermaidRuntimeScripts.paths().map((it) => path.basena
 
 test("公式参照生成は Mermaid normalizer の依存ファイルを利用側より先に読む", () => {
   expectLoadedBefore("svg_path_bezier_bounds.js", "svg_path_bounds.js");
+  expectLoadedBefore("svg_path_bounds.js", "svg_path_segments.js");
+  expectLoadedBefore("svg_path_segments.js", "svg_bounds.js");
   expect(runtimeScriptNames).not.toContain("svg_class_layout_fixes.js");
   expect(runtimeScriptNames).toContain("svg_class_fixes.js");
   expectLoadedBefore("svg_flowchart_fixture_layout_fixes.js", "svg_normalize.js");
@@ -20,7 +22,24 @@ test("公式参照生成は Mermaid normalizer の依存ファイルを利用側
   expectLoadedBefore("svg_c4_context_full_fixture_layout.js", "svg_review_fixes.js");
   expectLoadedBefore("svg_mindmap_layout_fixes.js", "svg_diagram_normalizers.js");
   expectLoadedBefore("svg_requirement_localized_fixes.js", "svg_visual_fixes.js");
+  expectLoadedBefore("svg_sequence_activation_shared.js", "svg_sequence_activation_reviewed.js");
+  expectLoadedBefore("svg_sequence_activation_reviewed.js", "svg_sequence_activation_original.js");
+  expectLoadedBefore("svg_sequence_activation_original.js", "svg_sequence_activation_fixes.js");
   expectLoadedBefore("svg_sequence_activation_fixes.js", "svg_normalize.js");
+});
+
+test("公式参照側で別々に読み込むパス命令が曲線の極値と相対座標を反映する", () => {
+  const context = {};
+  for (const script of MermaidRuntimeScripts.paths()) {
+    if (path.basename(script).startsWith("svg_path_")) {
+      runInNewContext(fs.readFileSync(script, "utf8"), context);
+    }
+  }
+  const bounds = runInNewContext(
+    'katanaSerializedPathDataBox("M 0 0 Q 10 20 20 0 h 5 v -3 Z")',
+    context,
+  );
+  expect(bounds).toEqual([0, -3, 25, 10]);
 });
 
 function expectLoadedBefore(dependency: string, consumer: string) {

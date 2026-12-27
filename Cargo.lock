@@ -127,7 +127,7 @@ dependencies = [
  "regex",
  "rustc-hash",
  "shlex",
- "syn 2.0.119",
+ "syn 3.0.10",
 ]
 
 [[package]]
@@ -386,7 +386,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d045de693cb712d0b22c6a64be5b953f67b3ce00ab5ad3dd5d8b441886ab8e1a"
 dependencies = [
  "quote",
- "syn 2.0.119",
+ "syn 3.0.10",
 ]
 
 [[package]]
@@ -597,7 +597,7 @@ dependencies = [
  "objc2-core-text",
  "objc2-foundation",
  "parlance",
- "read-fonts 0.47.0",
+ "read-fonts",
  "roxmltree",
  "smallvec",
  "windows",
@@ -677,25 +677,13 @@ dependencies = [
 
 [[package]]
 name = "harfrust"
-version = "0.12.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c03d949a14aa089bbb282f7dd76a498a7f684428e4257202efc119ec010376f9"
-dependencies = [
- "bitflags",
- "bytemuck",
- "read-fonts 0.41.0",
- "smallvec",
-]
-
-[[package]]
-name = "harfrust"
 version = "0.16.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d29463af2039b1bd7ccf60cb9f11fafbfe14b18ab6fb1790dab57aba456e155f"
 dependencies = [
  "bitflags",
  "bytemuck",
- "read-fonts 0.47.0",
+ "read-fonts",
  "smallvec",
  "yoke",
 ]
@@ -912,9 +900,9 @@ dependencies = [
 
 [[package]]
 name = "katana-diagram-bridge"
-version = "0.1.25"
+version = "0.1.26"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d903074aba662da18e959b9d16f2cedb66ea5355ed6a9621b25673fdb717b702"
+checksum = "864127d73a30df07758399c7fc166216c02fee5c0807186011bed0d2ca76846a"
 dependencies = [
  "cssparser",
  "cssparser-color",
@@ -956,9 +944,9 @@ dependencies = [
 
 [[package]]
 name = "katana-render-contract"
-version = "0.1.0"
+version = "0.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ad85f60c8374acfc1760262b9cd8f7780c7a23e8dd648e7bc7be23b809f24487"
+checksum = "e7f3b84bd0326cf5ff23e4c7658bc82fb4375058471425670e84986b276446d1"
 dependencies = [
  "serde",
  "serde_json",
@@ -967,7 +955,7 @@ dependencies = [
 
 [[package]]
 name = "katana-render-mermaid"
-version = "0.4.26"
+version = "0.4.27"
 dependencies = [
  "anyhow",
  "brotli-decompressor",
@@ -994,7 +982,7 @@ dependencies = [
 [[package]]
 name = "katana-render-rust-facts"
 version = "0.1.0"
-source = "git+https://github.com/yukiyukiyukihiro/katana-render-validation.git?rev=ff269cebfd7927323f8885eed6f32489487994c0#ff269cebfd7927323f8885eed6f32489487994c0"
+source = "git+https://github.com/yukiyukiyukihiro/katana-render-validation.git?rev=5bc2a09275d7e20339de4b3a6828cb65538bfabe#5bc2a09275d7e20339de4b3a6828cb65538bfabe"
 dependencies = [
  "object",
  "proc-macro2",
@@ -1007,9 +995,9 @@ dependencies = [
 
 [[package]]
 name = "katana-render-support"
-version = "0.1.0"
+version = "0.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ebd52545418157cb885ffcc76a3efe26d6143dbf8bd9d07afa6291941a58ff0f"
+checksum = "1eb48bafecd0805a9968abab222e1270c9da27a9f941aeee1368c763758942f6"
 dependencies = [
  "katana-render-contract",
  "moka",
@@ -1026,9 +1014,9 @@ dependencies = [
 
 [[package]]
 name = "katana-svg-engine"
-version = "0.4.51"
+version = "0.4.52"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b9774b19fed92617ac35cbf03e567127fe8315f445b27ff3f2fc1c723190296a"
+checksum = "1bbbe68a1e40984af5980038e97dcb3e5322635bb4b18091b8b60e0751914c8f"
 dependencies = [
  "base64",
  "bytemuck",
@@ -1039,8 +1027,7 @@ dependencies = [
  "fontdb",
  "fontique",
  "gif",
- "harfrust 0.12.0",
- "harfrust 0.16.2",
+ "harfrust",
  "icu_properties",
  "image-webp",
  "imagesize",
@@ -1054,7 +1041,7 @@ dependencies = [
  "objc2-core-foundation",
  "objc2-core-graphics",
  "objc2-core-text",
- "read-fonts 0.47.0",
+ "read-fonts",
  "reflink-copy",
  "rgb",
  "roxmltree",
@@ -1064,7 +1051,6 @@ dependencies = [
  "serde_json",
  "sha2",
  "simplecss",
- "siphasher",
  "skia-safe",
  "skrifa",
  "strict-num 0.2.0",
@@ -1448,9 +1434,9 @@ dependencies = [
 
 [[package]]
 name = "proc-macro2"
-version = "1.0.109"
+version = "1.0.112"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "34611df00ec4384840ce3db3961b9140195898b223594a99760834a95c39a2b0"
+checksum = "98498feb02bb59e43915480cf71e8e2f2fa2e787c29705f563aab7b4a7916263"
 dependencies = [
  "unicode-ident",
 ]
@@ -1481,17 +1467,6 @@ name = "r-efi"
 version = "7.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "985ede7b27e96936c369ba18787c9178af0ef38d130792fc88e936242a7071c4"
-
-[[package]]
-name = "read-fonts"
-version = "0.41.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "046a7d674daf459825b32f5062056d6882db0d2f5a479fbd76ccfc870ac18709"
-dependencies = [
- "bytemuck",
- "font-types",
- "once_cell",
-]
 
 [[package]]
 name = "read-fonts"
@@ -1814,7 +1789,7 @@ checksum = "e85ba678a6023a063d0a78c8770f1c166674ef46af13523d05eff67430f79dfe"
 dependencies = [
  "bytemuck",
  "once_cell",
- "read-fonts 0.47.0",
+ "read-fonts",
  "smallvec",
  "yoke",
 ]
@@ -2477,7 +2452,7 @@ checksum = "944049531d52f9002812ea9de23ec8aa4e9577a7bee6869a1d0f297c679817ea"
 dependencies = [
  "font-types",
  "log",
- "read-fonts 0.47.0",
+ "read-fonts",
 ]
 
 [[package]]

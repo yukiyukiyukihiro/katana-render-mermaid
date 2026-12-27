@@ -60,6 +60,11 @@ jobs:
       - name: Install JavaScript dependencies
         run: bun install --frozen-lockfile
 
+      - name: Check Rust structure
+        run: |
+          cargo install --locked --version '=0.7.0' katana-ast-lint
+          kal check
+
       - name: Stage Mermaid Rust facts sources
         run: just rust-facts-host-sources
 

@@ -2,7 +2,7 @@ use super::*;
 
 #[test]
 fn concurrent_mermaid_rendering_succeeds_when_runtime_is_available() -> TestResult<()> {
-    let _guard = env_guard()?;
+    let _guard = TransferFixture::env_guard()?;
     if mermaid_renderer::MermaidBinaryOps::find_mermaid_js()?.is_none() {
         return Ok(());
     }
@@ -15,7 +15,11 @@ fn concurrent_mermaid_rendering_succeeds_when_runtime_is_available() -> TestResu
     for handle in handles {
         let svg = match handle.join() {
             Ok(result) => result?,
-            Err(_) => return Err(test_error("Mermaid render thread panicked")),
+            Err(_) => {
+                return Err(TransferFixture::test_error(
+                    "Mermaid render thread panicked",
+                ));
+            }
         };
         assert!(svg.contains("<svg"));
         let dimensions = rasterized_dimensions(&svg)?;

@@ -1,15 +1,14 @@
 import { expect, test } from "bun:test";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
+import { basename } from "node:path";
 import { createContext, runInContext } from "node:vm";
+import { MermaidRuntimeScripts } from "./official-renderer-i18n";
 
-const SEQUENCE_FIXES = readFileSync(
-  new URL(
-    "../../src/markdown/mermaid_renderer/js_runtime/svg_sequence_activation_fixes.js",
-    import.meta.url,
-  ),
-  "utf8",
-);
+const SEQUENCE_FIXES = MermaidRuntimeScripts.paths()
+  .filter((file) => basename(file).startsWith("svg_sequence_activation_"))
+  .map((file) => readFileSync(file, "utf8"))
+  .join("\n");
 
 type SvgNormalizer = (svg: string) => string;
 

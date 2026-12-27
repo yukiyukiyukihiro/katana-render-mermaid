@@ -62,6 +62,18 @@ function mermaidRuntimeFragments(): RuntimeFragment[] {
       `${MERMAID_JS_RUNTIME}/svg_visual_fixes.js`,
     ),
     RuntimeFragmentFactory.verbatim(
+      "svg-sequence-activation-shared.js",
+      `${MERMAID_JS_RUNTIME}/svg_sequence_activation_shared.js`,
+    ),
+    RuntimeFragmentFactory.verbatim(
+      "svg-sequence-activation-reviewed.js",
+      `${MERMAID_JS_RUNTIME}/svg_sequence_activation_reviewed.js`,
+    ),
+    RuntimeFragmentFactory.verbatim(
+      "svg-sequence-activation-original.js",
+      `${MERMAID_JS_RUNTIME}/svg_sequence_activation_original.js`,
+    ),
+    RuntimeFragmentFactory.verbatim(
       "svg-sequence-activation-fixes.js",
       `${MERMAID_JS_RUNTIME}/svg_sequence_activation_fixes.js`,
     ),

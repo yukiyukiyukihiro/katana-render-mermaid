@@ -7,7 +7,7 @@ use katana_render_runtime::markdown::{DiagramBlock, DiagramKind, DiagramResult};
 use std::path::PathBuf;
 #[path = "support/katana_transfer.rs"]
 mod katana_transfer;
-use katana_transfer::{TestResult, env_guard, missing_runtime_path, test_error};
+use katana_transfer::{TestResult, TransferFixture};
 #[path = "support/katana_env_override.rs"]
 mod katana_env_override;
 use katana_env_override::EnvOverride;
@@ -33,7 +33,7 @@ const JAPANESE_KANBAN_SOURCE: &str = concat!(
 
 #[test]
 fn returns_not_installed_when_mermaid_js_is_missing() -> TestResult<()> {
-    let missing_path = missing_runtime_path("mermaid");
+    let missing_path = TransferFixture::missing_runtime_path("mermaid");
 
     let result = mermaid_renderer::MermaidRenderOps::render_mermaid_with_runtime_path(
         &mermaid_block(),
@@ -52,7 +52,7 @@ fn returns_not_installed_when_mermaid_js_is_missing() -> TestResult<()> {
             assert_eq!(install_path, missing_path);
         }
         other => {
-            return Err(test_error(format!(
+            return Err(TransferFixture::test_error(format!(
                 "Expected NotInstalled when Mermaid.js is missing, got {other:?}"
             )));
         }
@@ -62,7 +62,7 @@ fn returns_not_installed_when_mermaid_js_is_missing() -> TestResult<()> {
 
 #[test]
 fn resolve_mermaid_js_prefers_env_var() -> TestResult<()> {
-    let _guard = env_guard()?;
+    let _guard = TransferFixture::env_guard()?;
     let custom_path = PathBuf::from("/custom/mermaid.min.js");
     let _env = EnvOverride::set("MERMAID_JS", &custom_path);
     let path =
@@ -74,8 +74,8 @@ fn resolve_mermaid_js_prefers_env_var() -> TestResult<()> {
 
 #[test]
 fn find_mermaid_js_returns_none_for_missing_env_path() -> TestResult<()> {
-    let _guard = env_guard()?;
-    let missing_path = missing_runtime_path("mermaid-env");
+    let _guard = TransferFixture::env_guard()?;
+    let missing_path = TransferFixture::missing_runtime_path("mermaid-env");
     let _env = EnvOverride::set("MERMAID_JS", &missing_path);
     let path = mermaid_renderer::MermaidBinaryOps::find_mermaid_js()?;
 
@@ -85,7 +85,7 @@ fn find_mermaid_js_returns_none_for_missing_env_path() -> TestResult<()> {
 
 #[test]
 fn gantt_future_today_marker_does_not_expand_canvas_when_runtime_is_available() -> TestResult<()> {
-    let _guard = env_guard()?;
+    let _guard = TransferFixture::env_guard()?;
     if mermaid_renderer::MermaidBinaryOps::find_mermaid_js()?.is_none() {
         return Ok(());
     }
@@ -100,7 +100,7 @@ fn gantt_future_today_marker_does_not_expand_canvas_when_runtime_is_available() 
 
 #[test]
 fn japanese_labels_render_when_runtime_is_available() -> TestResult<()> {
-    let _guard = env_guard()?;
+    let _guard = TransferFixture::env_guard()?;
     if mermaid_renderer::MermaidBinaryOps::find_mermaid_js()?.is_none() {
         return Ok(());
     }
@@ -117,7 +117,7 @@ fn japanese_labels_render_when_runtime_is_available() -> TestResult<()> {
 
 #[test]
 fn zenuml_renders_through_the_public_mermaid_surface() -> TestResult<()> {
-    let _guard = env_guard()?;
+    let _guard = TransferFixture::env_guard()?;
     if mermaid_renderer::MermaidBinaryOps::find_mermaid_js()?.is_none() {
         return Ok(());
     }
@@ -164,7 +164,9 @@ fn gantt_source(today_marker: &str) -> String {
 
 fn render_svg(source: String) -> TestResult<String> {
     let Some(mermaid_js) = mermaid_renderer::MermaidBinaryOps::find_mermaid_js()? else {
-        return Err(test_error("Mermaid.js must exist before rendering"));
+        return Err(TransferFixture::test_error(
+            "Mermaid.js must exist before rendering",
+        ));
     };
     let block = DiagramBlock {
         kind: DiagramKind::Mermaid,
@@ -176,7 +178,7 @@ fn render_svg(source: String) -> TestResult<String> {
         DiagramColorPreset::current(),
     ) {
         DiagramResult::Ok(svg) => Ok(svg),
-        other => Err(test_error(format!(
+        other => Err(TransferFixture::test_error(format!(
             "Expected Mermaid SVG rendering, got {other:?}"
         ))),
     }
