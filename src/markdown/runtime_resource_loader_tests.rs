@@ -1,5 +1,5 @@
 use super::{BundledResource, RuntimeResourceLoader};
-use katana_render_support::runtime_resource_loader::test_support::assert_bundled_resource_shares_the_same_immutable_source;
+use katana_render_support::runtime_resource_loader::test_support::BundledResourceCheck;
 use std::borrow::Cow;
 
 const CONCURRENT_READERS: usize = 4;
@@ -9,7 +9,10 @@ const INVALID_UTF8: [u8; 1] = [0xff];
 fn bundled_resources_preserve_common_loader_contract() -> std::io::Result<()> {
     let dir = tempfile::tempdir()?;
     let path = dir.path().join("missing");
-    assert_bundled_resource_shares_the_same_immutable_source(&path, super::read_mermaid_bundled)
+    BundledResourceCheck::assert_bundled_resource_shares_the_same_immutable_source(
+        &path,
+        super::read_mermaid_bundled,
+    )
 }
 
 #[test]
