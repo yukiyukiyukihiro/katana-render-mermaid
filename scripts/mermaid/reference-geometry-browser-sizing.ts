@@ -1,4 +1,4 @@
-import fs from "node:fs";
+import { readSharedDomScript } from "./shared-dom-source";
 import { expect } from "playwright/test";
 import { DiagramTheme } from "./diagram_theme";
 import { PlaywrightLoader } from "./official-renderer";
@@ -33,10 +33,7 @@ export function registerSizingCases(): void {
     try {
       await page.setContent('<svg xmlns="http://www.w3.org/2000/svg"></svg>');
       await page.addScriptTag({
-        content: fs.readFileSync(
-          new URL(import.meta.resolve("katana-diagram-bridge-scripts/dom/dom_layout.js")),
-          "utf8",
-        ),
+        content: readSharedDomScript("dom_layout.js"),
       });
       const observations = await page.evaluate(() => {
         const host = window as unknown as {
