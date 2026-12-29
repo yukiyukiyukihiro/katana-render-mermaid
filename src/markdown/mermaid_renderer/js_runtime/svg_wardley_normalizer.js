@@ -13,6 +13,8 @@ function katanaNormalizeWardleySvg(svg, request) {
 function katanaWardleyComponentFonts(svg) {
   // 公式の通常ラベルは表示ページのUI書体を継承する。単独のSVGでも和文の代替候補を維持する。
   if (/<[^>]*\bfont(?:-family)?\s*[:=]/i.test(svg)) return svg;
+  const styles = svg.match(/<style\b[^>]*>[\s\S]*?<\/style\s*>/gi) || [];
+  if (styles.some((style) => /\bfont(?:-family)?\s*:/i.test(style))) return svg;
   const family = "system-ui, '.Hiragino Kaku Gothic Interface', 'Segoe UI', sans-serif";
   return svg.replace(/<text\b[^>]*>/g, (tag) => {
     if (!tag.includes(' class="wardley-node-label"') || !tag.includes(' font-weight="normal"')) {

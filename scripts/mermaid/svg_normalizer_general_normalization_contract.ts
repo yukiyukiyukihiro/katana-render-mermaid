@@ -21,6 +21,8 @@ export function registerNormalizationContractTests(): void {
     expect(output).toBe(svg.replace(label, label.replace(">", ` font-family="${family}">`)));
     expect(adapt(output)).toBe(output);
     for (const authored of [
+      svg.replace("<g>", '<style>#chart { font-family: monospace; }</style><g>'),
+      svg.replace("<g>", '<style type="text/css">g { font: 12px serif; }</style><g>'),
       svg.replace("<g>", '<g font-family="serif">'),
       svg.replace('<text x', '<text style="font-family:monospace" x'),
       svg.replace('<text x', '<text font-family="serif" x'),
