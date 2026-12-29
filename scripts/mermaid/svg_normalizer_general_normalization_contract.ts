@@ -8,6 +8,28 @@ import {
 } from "./svg_normalizer_general_contract_support";
 
 export function registerNormalizationContractTests(): void {
+  test("Wardley component labels retain the UI font cascade outside the host page", () => {
+    const normalize = createNormalizer();
+    const label = '<text x="18" font-weight="normal" class="wardley-node-label">東京 Station</text>';
+    const anchor = '<text class="wardley-node-label" font-weight="bold">起点</text>';
+    const note = '<text font-weight="normal">メモ</text>';
+    const family = "system-ui, '.Hiragino Kaku Gothic Interface', 'Segoe UI', sans-serif";
+    const adapt = (svg: string) =>
+      requireStringResult(normalize("katanaNormalizeDiagramSpecificSvg", svg, "wardley-beta"));
+    const svg = `<svg aria-roledescription="wardley"><g>${label}${anchor}${note}</g></svg>`;
+    const output = adapt(svg);
+    expect(output).toBe(svg.replace(label, label.replace(">", ` font-family="${family}">`)));
+    expect(adapt(output)).toBe(output);
+    for (const authored of [
+      svg.replace("<g>", '<g font-family="serif">'),
+      svg.replace('<text x', '<text style="font-family:monospace" x'),
+      svg.replace('<text x', '<text font-family="serif" x'),
+      svg.replace('aria-roledescription="wardley"', 'aria-roledescription="flowchart"'),
+    ]) {
+      expect(adapt(authored)).toBe(authored);
+    }
+  });
+
   test("C4 diagrams normalize general font units and preserve unrelated SVG geometry", () => {
     const normalize = createNormalizer();
     const input = svgWithFontSize("14");
