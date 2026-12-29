@@ -53,7 +53,7 @@ jobs:
         run: sudo apt-get update && sudo apt-get install --yes fonts-ipafont-gothic fonts-noto-cjk libfontconfig-dev libfreetype-dev
 
       - name: Install coverage tools
-        uses: taiki-e/install-action@22bcfa50df7492e061fabef284e558f934ac863e # v2.91.9
+        uses: taiki-e/install-action@72c3ce8c13229c05980c8b8d810f42bc12148908 # v2.91.12
         with:
           tool: just,cargo-nextest@0.9.148,cargo-llvm-cov@0.9.4
 
@@ -62,7 +62,7 @@ jobs:
 
       - name: Check Rust structure
         run: |
-          cargo install --locked --version '=0.7.0' katana-ast-lint
+          cargo install --locked --version '=0.7.1' katana-ast-lint
           kal check
 
       - name: Stage Mermaid Rust facts sources
