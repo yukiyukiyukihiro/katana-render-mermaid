@@ -23,7 +23,7 @@ jobs:
     steps:
       - id: local
         continue-on-error: true
-        uses: yukiyukiyukihiro/katana-render-validation/.github/actions/macos-proof@ff269cebfd7927323f8885eed6f32489487994c0
+        uses: yukiyukiyukihiro/katana-render-validation/.github/actions/macos-proof@fa49e0d3fc293223ff687677c1f2e6d9670ba4c1
         with:
           token: ${{ github.token }}
 
@@ -45,7 +45,7 @@ jobs:
         if: *run-tests
         with:
           bun-version: '1.4.5'
-      - uses: taiki-e/install-action@22bcfa50df7492e061fabef284e558f934ac863e # v2.91.9
+      - uses: taiki-e/install-action@72c3ce8c13229c05980c8b8d810f42bc12148908 # v2.91.12
         if: *run-tests
         with:
           tool: just
