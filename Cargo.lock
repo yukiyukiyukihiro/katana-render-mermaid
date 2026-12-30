@@ -950,6 +950,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "katana-mermaid-score-cli"
+version = "0.4.29"
+dependencies = [
+ "anyhow",
+ "clap",
+ "katana-render-contract",
+ "katana-render-mermaid",
+ "serde_json",
+ "sha2",
+ "tempfile",
+ "tracing",
+]
+
+[[package]]
 name = "katana-render-contract"
 version = "0.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"

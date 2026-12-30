@@ -1,17 +1,8 @@
 import { describe, expect, test } from "bun:test";
-import { verifyRustFactsHost } from "katana-render-validation/native-build/rust-facts-host";
-import fs from "node:fs";
-import os from "node:os";
-import path from "node:path";
-import { fileSha256 } from "./mermaid-pair-manifest";
-import { verifyNativeBuildReceipt } from "./native-build-receipt";
-import { writeFile } from "./native-classic-capture-test-fixture";
 import { managedRequestSchema } from "./native-cli-managed-build-schema";
-import { createManagedReaderFixture } from "./native-cli-managed-build-test-fixture";
 import { validateManagedCliArtifact } from "./native-cli-managed-cargo";
 import { managedCapacitySchema, managedFileSchema } from "./native-cli-managed-input-schema";
-import { owned, verifyManagedArtifactRolePins } from "./native-cli-managed-process";
-import { mermaidRustFactsHostProfile } from "./owner-profile";
+import "./managed-reader-lifecycle-cases";
 
 const pin = { path: "/unit/file", sha256: "a".repeat(64), size: 1 };
 const capacity = {
@@ -40,7 +31,7 @@ const request = {
   attemptToken: "a".repeat(64),
   cwd: "/unit",
   target: "/unit/target",
-  binaryPath: "/unit/target/debug/mermaid",
+  binaryPath: "/unit/target/debug/mermaid-score",
   issuedMonotonicNs: "1",
   expiresMonotonicNs: "120000000001",
   cargo: pin,
@@ -53,13 +44,13 @@ const request = {
   metadataObservation: pin,
   expectedPackage: {
     id: "unit#cli",
-    name: "katana-render-mermaid",
-    manifestPath: "/unit/Cargo.toml",
+    name: "katana-mermaid-score-cli",
+    manifestPath: "/unit/crates/katana-mermaid-score-cli/Cargo.toml",
   },
   expectedTarget: {
-    name: "mermaid",
+    name: "mermaid-score",
     kind: ["bin"],
-    srcPath: "/unit/src/bin/mermaid.rs",
+    srcPath: "/unit/crates/katana-mermaid-score-cli/src/main.rs",
   },
   environment: { PATH: "/unit", RUSTFLAGS: "-D warnings" },
   environmentSha256: "a".repeat(64),
@@ -67,9 +58,9 @@ const request = {
   capacityAdmission: capacity,
 };
 const artifact = {
-  executable: "/unit/target/debug/mermaid",
+  executable: "/unit/target/debug/mermaid-score",
   fresh: true,
-  filenames: ["/unit/target/debug/mermaid"],
+  filenames: ["/unit/target/debug/mermaid-score"],
   features: [],
   profile: {
     opt_level: "0",
@@ -79,9 +70,9 @@ const artifact = {
     test: false,
   },
   target: {
-    name: "mermaid",
+    name: "mermaid-score",
     kind: ["bin"],
-    src_path: "/unit/src/bin/mermaid.rs",
+    src_path: "/unit/crates/katana-mermaid-score-cli/src/main.rs",
   },
 };
 
@@ -155,114 +146,4 @@ describe("managed CLI strict unit boundaries; no actual build evidence", () => {
       ).toBe(debuginfo);
     }
   });
-  test("owned raw lifecycle hashes and PID bindings reject physical mutation", () => {
-    const fixture = createManagedReaderFixture();
-    try {
-      const observed = fixture.receipt.buildObservation;
-      owned(observed, fixture.receipt.buildLifecycle, "build");
-      expect(() =>
-        owned({ ...observed, pid: 124 }, fixture.receipt.buildLifecycle, "build"),
-      ).toThrow(/lifecycle binding/);
-      fs.appendFileSync(observed.stdout.path, "tampered");
-      expect(() => owned(observed, fixture.receipt.buildLifecycle, "build")).toThrow();
-    } finally {
-      fs.rmSync(fixture.root, { recursive: true, force: true });
-    }
-  });
-  test("owned raw FD closure rejects leaf inode replacement with unchanged bytes SHA size and mode", () => {
-    const fixture = createManagedReaderFixture();
-    try {
-      const observed = fixture.receipt.buildObservation;
-      owned(observed, fixture.receipt.buildLifecycle, "build");
-      const raw = observed.stdout.path,
-        before = fs.statSync(raw, { bigint: true }),
-        bytes = fs.readFileSync(raw),
-        sha256 = fileSha256(raw),
-        replacement = `${raw}.replacement`;
-      fs.writeFileSync(replacement, bytes, { flag: "wx", mode: Number(before.mode) });
-      fs.chmodSync(replacement, Number(before.mode));
-      fs.renameSync(replacement, raw);
-      const after = fs.statSync(raw, { bigint: true });
-      expect(fs.readFileSync(raw)).toEqual(bytes);
-      expect(fileSha256(raw)).toBe(sha256);
-      expect([after.size, after.mode, after.dev]).toEqual([before.size, before.mode, before.dev]);
-      expect(after.ino).not.toBe(before.ino);
-      expect(() => owned(observed, fixture.receipt.buildLifecycle, "build")).toThrow(
-        /raw inode differs/,
-      );
-    } finally {
-      fs.rmSync(fixture.root, { recursive: true, force: true });
-    }
-  });
-  test("owned artifact roles reject distinct paths that alias one inode", () => {
-    const directory = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "krr-role-unit-")));
-    const first = path.join(directory, "first"),
-      second = path.join(directory, "second");
-    fs.writeFileSync(first, "same bytes");
-    fs.writeFileSync(second, "same bytes");
-    const record = (name: string) => ({
-      path: name,
-      sha256: fileSha256(name),
-      size: fs.statSync(name).size,
-    });
-    verifyManagedArtifactRolePins([record(first), record(second)], directory);
-    const alias = path.join(directory, "hard-alias");
-    fs.linkSync(first, alias);
-    expect(() => verifyManagedArtifactRolePins([record(first), record(alias)], directory)).toThrow(
-      /aliases inode/,
-    );
-    const symbolic = path.join(directory, "symlink");
-    fs.symlinkSync(first, symbolic);
-    expect(() => verifyManagedArtifactRolePins([record(symbolic)], directory)).toThrow();
-    expect(() =>
-      verifyManagedArtifactRolePins([record(first)], path.join(directory, "other")),
-    ).toThrow(/outside owned attempt/);
-  });
-
-  test("host verification uses the admitted child environment", () => {
-    const fixture = createManagedReaderFixture();
-    try {
-      expect(() =>
-        verifyRustFactsHost(
-          fixture.root,
-          mermaidRustFactsHostProfile,
-          fixture.hostReceiptPath,
-          fixture.request.environment,
-        ),
-      ).not.toThrow();
-      const invalidEnvironment = { ...fixture.request.environment, PATH: "/missing" };
-      expect(() =>
-        verifyRustFactsHost(
-          fixture.root,
-          mermaidRustFactsHostProfile,
-          fixture.hostReceiptPath,
-          invalidEnvironment,
-        ),
-      ).toThrow(/missing Rust facts host tool|prepared inputs are stale/);
-    } finally {
-      fs.rmSync(fixture.root, { recursive: true, force: true });
-    }
-  });
-});
-
-test("full reader rejects writable raw holder despite empty declared holders and valid raw pins", () => {
-  const f = createManagedReaderFixture();
-  try {
-    verifyNativeBuildReceipt(f.receiptPath, f.binaryPath, f.runtimePath, f.root);
-    const life = JSON.parse(fs.readFileSync(f.receipt.buildLifecycle.path, "utf8"));
-    const proof = life.nativeRawFdClosure,
-      identity = proof.rawIdentities[0];
-    proof.stdout = writeFile(
-      proof.stdout.path,
-      `p999999\ng999999\nf1\naw\ntREG\nD0x${identity.device.toString(16)}\ni${identity.inode}\n`,
-    );
-    proof.actualExit = 0;
-    f.receipt.buildLifecycle = writeFile(f.receipt.buildLifecycle.path, JSON.stringify(life));
-    expect(() => {
-      writeFile(f.receiptPath, JSON.stringify(f.receipt));
-      return verifyNativeBuildReceipt(f.receiptPath, f.binaryPath, f.runtimePath, f.root);
-    }).toThrow(/unknown writable holder/);
-  } finally {
-    fs.rmSync(f.root, { recursive: true, force: true });
-  }
 });

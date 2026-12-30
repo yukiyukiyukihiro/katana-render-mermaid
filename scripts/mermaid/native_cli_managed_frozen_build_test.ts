@@ -48,7 +48,7 @@ function withFrozenReceipt(
   variant: "bytes" | "path" | "origin" | "valid" | "legacy",
   check: (retainedPath: string) => void,
 ) {
-  const frozen = frozenIdentity(f, variant === "path" ? "other" : "mermaid");
+  const frozen = frozenIdentity(f, variant === "path" ? "other" : "mermaid-score");
   try {
     const origin =
       variant === "origin" ? { ...f.receipt.binary, sha256: "0".repeat(64) } : f.receipt.binary;

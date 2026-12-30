@@ -11,7 +11,7 @@ publish = ["crates-io"]
 
 [workspace]
 resolver = "2"
-members = ["crates/katana-mermaid-rust-facts"]
+members = ["crates/katana-mermaid-rust-facts", "crates/katana-mermaid-score-cli"]
 default-members = ["."]
 
 [workspace.dependencies]

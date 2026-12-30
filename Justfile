@@ -13,7 +13,7 @@ export __CARGO_TEMPORARY_BUILD_DIR_NEW_LAYOUT_OPT_OUT := "1"
 export RUSTFLAGS := env_var_or_default("RUSTFLAGS", "-D warnings")
 export CARGO := env_var_or_default("CARGO", RTK_PROXY_CMD + "cargo")
 CARGO_BUILD := "python3 " + quote(REPO_ROOT + "/scripts/build/run_capacity_guard.py") + " --retain-build-profile debug -- " + CARGO
-KRR_BIN := env_var_or_default("KRR_BIN", REPO_ROOT + "/target/debug/mermaid" + if os() == "windows" { ".exe" } else { "" })
+KRR_BIN := env_var_or_default("KRR_BIN", REPO_ROOT + "/target/debug/mermaid-score" + if os() == "windows" { ".exe" } else { "" })
 MERMAID_JS := env_var_or_default("MERMAID_JS", "vendor/mermaid/12.3.0-krr.pr6823.1/mermaid.min.js")
 MERMAID_ZENUML_JS := env_var_or_default("MERMAID_ZENUML_JS", "vendor/mermaid-zenuml/1.0.1/mermaid-zenuml.min.js")
 export KRR_BUILD_RECEIPT := env_var_or_default("KRR_BUILD_RECEIPT", "")
@@ -37,7 +37,7 @@ source-lines-test:
     python3 -B node_modules/katana-render-validation/scripts/source-quality/file_length_test.py
 
 mermaid-build:
-    unset OLDPWD; {{CARGO_BUILD}} build -p katana-render-mermaid
+    unset OLDPWD; {{CARGO_BUILD}} build -p katana-mermaid-score-cli
 
 # 所有する依存を更新し、公開済みの描画クレートと共通検証の固定版を維持する。
 update:
