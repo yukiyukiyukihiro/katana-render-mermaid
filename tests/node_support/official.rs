@@ -46,7 +46,7 @@ pub(super) fn compare(
         return Ok(Value::Null);
     }
     let source = std::fs::read_to_string(&path)?;
-    let reference = SvgRasterizeOps::rasterize_svg(&source, 1.0)?;
+    let reference = rasterize_reference(&source)?;
     let v8_diff = changed(&reference, native.ok_or("empty V8 result")?);
     let node_diff = changed(&reference, node.ok_or("empty Node.js result")?);
     assert_eq!(v8_diff, node_diff, "{}", path.display());
@@ -75,4 +75,35 @@ fn unequal_sizes_compare_each_scanline_and_count_unshared_pixels() {
     assert_eq!(changed(&tall, &wide), 5);
     wide.rgba[8] = 1;
     assert_eq!(changed(&wide, &tall), 5);
+}
+
+fn rasterize_reference(source: &str) -> Result<RasterizedSvg> {
+    // HTML内のSVGではブラウザがxlinkを解決する。原本の照合は常に受け取ったバイト列で行う。
+    let xml;
+    let input = if source.contains(" xlink:href=")
+        && let Some(root) = source.strip_prefix("<svg ")
+        && let Some((attributes, _)) = root.split_once('>')
+        && !attributes.contains("xmlns:xlink=")
+    {
+        xml = format!(r#"<svg xmlns:xlink="http://www.w3.org/1999/xlink" {root}"#);
+        &xml
+    } else {
+        source
+    };
+    Ok(SvgRasterizeOps::rasterize_svg(input, 1.0)?)
+}
+
+#[test]
+fn kanban_links_use_the_inline_svg_namespace() -> Result<()> {
+    let fixtures = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/mermaid");
+    for file in [
+        "en/official-dark/14-02-kanban-full.svg",
+        "ja/official-dark/14-02-kanban.svg",
+    ] {
+        let source = std::fs::read_to_string(fixtures.join(file))?;
+        let reference = rasterize_reference(&source)?;
+        assert!(reference.width > 0 && reference.height > 0);
+        assert!(reference.rgba.as_chunks::<4>().0.iter().any(|p| p[3] > 0));
+    }
+    Ok(())
 }
