@@ -39,6 +39,7 @@ fn preview(renderer: &NodeMermaidRenderer, input: &RenderInput) -> Result<Render
 
 `cargo test --locked --all-features --test mermaid_node_parity -- --show-output` は
 日英の図117件と空入力2件のピクセル、寸法、診断、再描画を同じOS上で照合します。
+各OSで保存済みの公式ダークテーマSVGを同じ描画器で画像化し、左上をそろえた場合の差分画素数を両構成で比較します。公式SVGのハッシュと画像寸法も記録します。
 別プロセスで日本語フロー図の初回・再表示・編集後の時間を測り、それぞれの描画直後に親と直接の子のRSSを記録します。
 `KATANA_MERMAID_REPORT_DIR` に新規出力先を指定するとJSONが残ります。
 この観測にはピークRSSと公式参照画像による採点は含まれません。

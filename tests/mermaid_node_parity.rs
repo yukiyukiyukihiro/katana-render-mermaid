@@ -4,7 +4,7 @@ use katana_render_mermaid::{
     NodeMermaidRenderer, RenderInput, RenderOutput, Renderer, RuntimePathResolver,
     renderer::DiagramKind,
 };
-use katana_svg_engine::markdown::svg_rasterize::SvgRasterizeOps;
+use katana_svg_engine::markdown::svg_rasterize::{RasterizedSvg, SvgRasterizeOps};
 use sha2::{Digest, Sha256};
 use std::{
     path::{Path, PathBuf},
@@ -16,6 +16,8 @@ mod diagram_source;
 #[path = "node_support/metrics.rs"]
 mod metrics;
 mod node_support;
+#[path = "node_support/official.rs"]
+mod official;
 #[path = "node_support/report.rs"]
 mod report;
 type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
@@ -42,13 +44,18 @@ fn hex(bytes: &[u8]) -> Result<String> {
     Ok(printed)
 }
 
-fn pixels(output: &RenderOutput) -> Result<String> {
+fn raster(output: &RenderOutput) -> Result<Option<RasterizedSvg>> {
     if output.svg.is_empty() {
-        return Ok(String::new());
+        return Ok(None);
     }
-    let bitmap = SvgRasterizeOps::rasterize_svg(&output.svg, 1.0)?;
-    let digest = hex(&bitmap.rgba)?;
-    Ok(format!("{}x{}:{digest}", bitmap.width, bitmap.height))
+    Ok(Some(SvgRasterizeOps::rasterize_svg(&output.svg, 1.0)?))
+}
+
+fn pixels(bitmap: Option<&RasterizedSvg>) -> Result<String> {
+    Ok(bitmap
+        .map(official::digest)
+        .transpose()?
+        .unwrap_or_default())
 }
 
 fn run(renderer: &dyn Renderer, input: &RenderInput) -> Result<(RenderOutput, u128)> {
@@ -71,8 +78,11 @@ fn compare(v8: &dyn Renderer, node: &dyn Renderer, path: &Path) -> Result<serde_
     let (native, v8_us) = run(v8, &input)?;
     let (external, node_us) = run(node, &input)?;
     let (repaint, repaint_us) = run(node, &input)?;
-    let native_pixels = pixels(&native)?;
-    let node_pixels = pixels(&external)?;
+    let native_image = raster(&native)?;
+    let external_image = raster(&external)?;
+    let reference = official::compare(path, native_image.as_ref(), external_image.as_ref())?;
+    let native_pixels = pixels(native_image.as_ref())?;
+    let node_pixels = pixels(external_image.as_ref())?;
     let exact = native_pixels == node_pixels
         && native.width == external.width
         && native.height == external.height
@@ -84,9 +94,9 @@ fn compare(v8: &dyn Renderer, node: &dyn Renderer, path: &Path) -> Result<serde_
         && external.cache_fingerprint == repaint.cache_fingerprint
         && external.view_box == repaint.view_box
         && (external.width, external.height) == (repaint.width, repaint.height)
-        && node_pixels == pixels(&repaint)?;
+        && node_pixels == pixels(raster(&repaint)?.as_ref())?;
     let file = path.strip_prefix(env!("CARGO_MANIFEST_DIR"))?;
-    let row = serde_json::json!({"file":file,"input":digest,"profile":external.profile,"runtime":external.runtime,"v8_us":v8_us,"node_us":node_us,"repaint_us":repaint_us,"native":native_pixels,"node":node_pixels,"exact":exact});
+    let row = serde_json::json!({"file":file,"input":digest,"profile":external.profile,"runtime":external.runtime,"v8_us":v8_us,"node_us":node_us,"repaint_us":repaint_us,"native":native_pixels,"node":node_pixels,"exact":exact,"official_dark":reference});
     println!("{row}");
     Ok(row)
 }
@@ -157,8 +167,8 @@ fn theme_switch_preserves_each_layout() -> Result<()> {
     ] {
         input.context.theme = Some(theme_snapshot(mode));
         let rendered = node.render(&input)?;
-        let actual = pixels(&rendered)?;
-        assert_eq!(actual, pixels(&v8.render(&input)?)?);
+        let actual = pixels(raster(&rendered)?.as_ref())?;
+        assert_eq!(actual, pixels(raster(&v8.render(&input)?)?.as_ref())?);
         seen.push((rendered.cache_fingerprint, actual));
     }
     assert_ne!(seen[0].0, seen[1].0);
