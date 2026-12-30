@@ -40,15 +40,7 @@ fn launch(backend: &str) -> Result<()> {
         "{stdout}\n{}",
         String::from_utf8_lossy(&out.stderr)
     );
-    let rows = stdout
-        .lines()
-        .filter(|s| s.starts_with("mermaid-rss "))
-        .collect::<Vec<_>>();
-    assert_eq!(rows.len(), 3, "{stdout}");
-    for row in rows {
-        println!("{row}");
-    }
-    Ok(())
+    super::report::measurements(backend, &stdout)
 }
 
 fn measure(backend: &str) -> Result<()> {

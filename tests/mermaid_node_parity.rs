@@ -16,6 +16,8 @@ mod diagram_source;
 #[path = "node_support/metrics.rs"]
 mod metrics;
 mod node_support;
+#[path = "node_support/report.rs"]
+mod report;
 type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 
 fn fixtures(lang: &str) -> Result<Vec<PathBuf>> {
@@ -55,7 +57,7 @@ fn run(renderer: &dyn Renderer, input: &RenderInput) -> Result<(RenderOutput, u1
     Ok((out, start.elapsed().as_micros()))
 }
 
-fn compare(v8: &dyn Renderer, node: &dyn Renderer, path: &Path) -> Result<bool> {
+fn compare(v8: &dyn Renderer, node: &dyn Renderer, path: &Path) -> Result<serde_json::Value> {
     let text = std::fs::read_to_string(path)?;
     let source = diagram_source::MermaidMarkdownOps::extract(text);
     let digest = hex(source.as_bytes())?;
@@ -77,10 +79,16 @@ fn compare(v8: &dyn Renderer, node: &dyn Renderer, path: &Path) -> Result<bool> 
         && native.view_box == external.view_box
         && native.diagnostics.errors == external.diagnostics.errors
         && native.diagnostics.warnings == external.diagnostics.warnings
+        && external.diagnostics.errors == repaint.diagnostics.errors
+        && external.diagnostics.warnings == repaint.diagnostics.warnings
+        && external.cache_fingerprint == repaint.cache_fingerprint
+        && external.view_box == repaint.view_box
+        && (external.width, external.height) == (repaint.width, repaint.height)
         && node_pixels == pixels(&repaint)?;
-    let row = serde_json::json!({"file":path,"input":digest,"v8_us":v8_us,"node_us":node_us,"repaint_us":repaint_us,"native":native_pixels,"node":node_pixels,"exact":exact});
+    let file = path.strip_prefix(env!("CARGO_MANIFEST_DIR"))?;
+    let row = serde_json::json!({"file":file,"input":digest,"profile":external.profile,"runtime":external.runtime,"v8_us":v8_us,"node_us":node_us,"repaint_us":repaint_us,"native":native_pixels,"node":node_pixels,"exact":exact});
     println!("{row}");
-    Ok(exact)
+    Ok(row)
 }
 
 #[test]
@@ -88,16 +96,22 @@ fn compare_official_inputs() -> Result<()> {
     let (_, v8) = RuntimePathResolver::resolve_renderer(DiagramKind::Mermaid, None, None)?;
     let node = NodeMermaidRenderer::new(node_support::executable(), Duration::from_secs(30))?;
     let mut failures = Vec::new();
-    for lang in ["en", "ja"] {
-        for path in fixtures(lang)? {
-            match compare(&*v8, &node, &path) {
-                Ok(true) => {}
-                Ok(false) => failures.push(format!("{} differs", path.display())),
-                Err(err) => failures.push(format!("{}: {err}", path.display())),
+    let mut rows = Vec::new();
+    for path in fixtures("en")?.into_iter().chain(fixtures("ja")?) {
+        match compare(&*v8, &node, &path) {
+            Ok(row) => {
+                if row["exact"] != true {
+                    failures.push(format!("{} differs", path.display()));
+                }
+                rows.push(row);
             }
+            Err(err) => failures.push(format!("{}: {err}", path.display())),
         }
     }
+    report::write("parity", &rows)?;
     assert!(failures.is_empty(), "{failures:#?}");
+    assert_eq!(rows.iter().filter(|r| r["node"] != "").count(), 117);
+    assert_eq!(rows.len(), 119);
     Ok(())
 }
 
