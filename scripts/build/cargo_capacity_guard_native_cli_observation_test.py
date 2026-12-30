@@ -26,7 +26,7 @@ class OwnerBinaryPathTests(unittest.TestCase):
         })
 
     def test_uses_the_profile_binary_in_the_debug_target(self) -> None:
-        self.validate("target/debug/mermaid")
+        self.validate("target/debug/mermaid-score")
 
     def test_rejects_the_legacy_krr_binary_location(self) -> None:
         for binary in ("target/debug/krr", "target/mermaid"):

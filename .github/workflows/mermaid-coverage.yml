@@ -44,6 +44,10 @@ jobs:
           toolchain: '1.100.1'
           components: llvm-tools-preview
 
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+
       - name: Install Bun
         uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
@@ -53,7 +57,7 @@ jobs:
         run: sudo apt-get update && sudo apt-get install --yes fonts-ipafont-gothic fonts-noto-cjk libfontconfig-dev libfreetype-dev
 
       - name: Install coverage tools
-        uses: taiki-e/install-action@72c3ce8c13229c05980c8b8d810f42bc12148908 # v2.91.12
+        uses: taiki-e/install-action@fe39cc19c8f6b1bc171c48a13a5da942d7cdecbd # v2.91.13
         with:
           tool: just,cargo-nextest@0.9.148,cargo-llvm-cov@0.9.4
 

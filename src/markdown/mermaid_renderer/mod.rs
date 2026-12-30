@@ -1,11 +1,14 @@
+#[cfg(feature = "embedded-v8")]
 mod cache;
 mod diagram_type;
 mod js_runtime;
 mod js_runtime_scripts;
+#[cfg(feature = "embedded-v8")]
 pub mod render;
 pub mod resolve;
 pub mod types;
 #[cfg(test)]
+#[cfg(feature = "embedded-v8")]
 mod zenuml_v8_runtime;
 
 pub use crate::markdown::runtime_assets::{MERMAID_JS_CHECKSUM, MERMAID_JS_VERSION};
@@ -28,3 +31,11 @@ fn hash_mermaid_source_and_preset<H: Hasher>(
     preset.stroke.hash(hasher);
     preset.arrow.hash(hasher);
 }
+
+#[cfg(feature = "node")]
+mod node;
+#[cfg(feature = "node")]
+pub use node::NodeMermaidRenderer;
+#[cfg(all(feature = "node", not(feature = "embedded-v8")))]
+#[path = "render_instance.rs"]
+mod render_instance;

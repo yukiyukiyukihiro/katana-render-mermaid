@@ -50,6 +50,14 @@ jobs:
         if: &run-tests matrix.platform != 'macOS arm64' || needs.verify-mac.result != 'success' || needs.verify-mac.outputs.reuse != 'true'
         with:
           persist-credentials: false
+      - name: Check immutable render inputs against Git
+        if: *run-tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          for file in Cargo.lock src/markdown/mermaid_renderer/node/worker.cjs; do
+            test "$(git hash-object --no-filters "$file")" = "$(git rev-parse "HEAD:$file")"
+          done
       - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
         if: *run-tests
         with:
@@ -58,6 +66,13 @@ jobs:
       - name: Install Linux fonts and font libraries
         if: matrix.platform == 'Linux x64' && runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install --yes fonts-ipafont-gothic fonts-noto-cjk libfontconfig-dev libfreetype-dev
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: *run-tests
+        with:
+          node-version-file: .node-version
+      - name: Check the host-selected Node.js renderer without embedded V8
+        if: *run-tests
+        run: cargo test --locked --no-default-features --features node --all-targets
       - if: *run-tests
         run: cargo fmt --all -- --check
       - if: *run-tests
@@ -66,4 +81,13 @@ jobs:
         if: matrix.platform == 'Linux x64' && runner.os == 'Linux'
         run: cargo test --locked --lib -- --exact markdown::mermaid_renderer::js_runtime::geometry_contract::coverage_gap_tests::c4::c4_deployment_rejects_missing_real_labels
       - if: *run-tests
+        env:
+          KATANA_MERMAID_REPORT_DIR: ${{ runner.temp }}/mermaid-node-${{ github.run_attempt }}
         run: cargo test --locked --all-targets --all-features -- --test-threads=1
+      - name: Save parity, render time and process memory
+        if: *run-tests
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mermaid-node-${{ runner.os }}-${{ runner.arch }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/mermaid-node-${{ github.run_attempt }}/*.json
+          if-no-files-found: error

@@ -1,20 +1,24 @@
 use super::diagram_type::MermaidDiagramType;
+#[cfg(feature = "embedded-v8")]
 use super::js_runtime_scripts::MermaidRuntimeScripts;
 use crate::markdown::color_preset::DiagramColorPreset;
+#[cfg(feature = "embedded-v8")]
 use crate::markdown::diagram_js_runtime::DiagramV8Runtime;
-#[cfg(test)]
+#[cfg(all(test, feature = "embedded-v8"))]
 use crate::markdown::runtime_resource_loader::{
     BundledResource, RuntimeResourceLoader as runtime_resource_loader,
 };
 use std::collections::hash_map::DefaultHasher;
 use std::hash::{Hash, Hasher};
-#[cfg(test)]
+#[cfg(all(test, feature = "embedded-v8"))]
 use std::path::Path;
 
+#[cfg(feature = "embedded-v8")]
 pub(super) struct MermaidJsRuntimeOps;
 
+#[cfg(feature = "embedded-v8")]
 impl MermaidJsRuntimeOps {
-    #[cfg(test)]
+    #[cfg(all(test, feature = "embedded-v8"))]
     pub(super) fn render(
         source: &str,
         mermaid_js: &Path,
@@ -23,7 +27,7 @@ impl MermaidJsRuntimeOps {
         Self::render_with_origin(source, mermaid_js, preset, false)
     }
 
-    #[cfg(test)]
+    #[cfg(all(test, feature = "embedded-v8"))]
     pub(super) fn render_with_origin(
         source: &str,
         mermaid_js: &Path,
@@ -56,7 +60,7 @@ impl MermaidJsRuntimeOps {
     }
 }
 
-struct MermaidRenderRequest<'a> {
+pub(super) struct MermaidRenderRequest<'a> {
     source: &'a str,
     svg_id: String,
     theme: &'a str,
@@ -69,7 +73,7 @@ struct MermaidRenderRequest<'a> {
 }
 
 impl<'a> MermaidRenderRequest<'a> {
-    fn new(source: &'a str, preset: &'a DiagramColorPreset) -> Self {
+    pub(super) fn new(source: &'a str, preset: &'a DiagramColorPreset) -> Self {
         Self {
             source,
             svg_id: Self::svg_id(source, preset),
@@ -90,7 +94,7 @@ impl<'a> MermaidRenderRequest<'a> {
         format!("katana-mermaid-svg-{:016x}", hasher.finish())
     }
 
-    fn to_json_value(&self) -> serde_json::Value {
+    pub(super) fn to_json_value(&self) -> serde_json::Value {
         serde_json::json!({
             "source": self.source,
             "svgId": self.svg_id,
@@ -105,7 +109,7 @@ impl<'a> MermaidRenderRequest<'a> {
     }
 }
 
-#[cfg(test)]
+#[cfg(all(test, feature = "embedded-v8"))]
 fn read_mermaid_bundle(mermaid_js: &Path) -> Result<String, String> {
     runtime_resource_loader::read_file(mermaid_js)
         .map_err(|err| format!("Failed to read Mermaid.js bundle: {err}"))
@@ -118,27 +122,27 @@ fn ensure_svg(svg: &str) -> Result<(), String> {
     Err("Mermaid.js did not return SVG markup".to_string())
 }
 
-fn rendered_svg(svg: String) -> Result<String, String> {
+pub(super) fn rendered_svg(svg: String) -> Result<String, String> {
     ensure_svg(&svg)?;
     Ok(svg)
 }
 
-#[cfg(test)]
+#[cfg(all(test, feature = "embedded-v8"))]
 #[path = "js_runtime_dominant_baseline_tests.rs"]
 mod dominant_baseline_tests;
-#[cfg(test)]
+#[cfg(all(test, feature = "embedded-v8"))]
 #[path = "js_runtime_ishikawa_marker_tests.rs"]
 mod ishikawa_marker_tests;
-#[cfg(test)]
+#[cfg(all(test, feature = "embedded-v8"))]
 #[path = "js_runtime_native_width_tests.rs"]
 mod native_width_tests;
-#[cfg(test)]
+#[cfg(all(test, feature = "embedded-v8"))]
 #[path = "js_runtime_reference_score_tests.rs"]
 mod reference_score_tests;
-#[cfg(test)]
+#[cfg(all(test, feature = "embedded-v8"))]
 #[path = "js_runtime_tests.rs"]
 mod tests;
 
-#[cfg(test)]
+#[cfg(all(test, feature = "embedded-v8"))]
 #[path = "js_runtime_geometry_contract.rs"]
 mod geometry_contract;

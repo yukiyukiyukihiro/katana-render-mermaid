@@ -1,4 +1,6 @@
 *.rs text eol=lf
+/Cargo.lock text eol=lf
+/src/markdown/mermaid_renderer/node/worker.cjs text eol=lf
 /vendor/** -text
 /src/markdown/diagram_runtime/generated/** -text
 /tests/fixtures/** -text

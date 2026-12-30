@@ -907,9 +907,9 @@ dependencies = [
 
 [[package]]
 name = "katana-diagram-bridge"
-version = "0.1.28"
+version = "0.1.29"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0920ae8a6bb4b34fcbcb27ffff9b840a436085d62cb35c31f0c445bc9507159a"
+checksum = "118461df4374e01f6f0c2d411dd9633acbf444d2985dde140c6f51cb7eb8dbf8"
 dependencies = [
  "cssparser",
  "cssparser-color",
@@ -950,6 +950,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "katana-mermaid-score-cli"
+version = "0.4.29"
+dependencies = [
+ "anyhow",
+ "clap",
+ "katana-render-contract",
+ "katana-render-mermaid",
+ "serde_json",
+ "sha2",
+ "tempfile",
+ "tracing",
+]
+
+[[package]]
 name = "katana-render-contract"
 version = "0.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -962,7 +976,7 @@ dependencies = [
 
 [[package]]
 name = "katana-render-mermaid"
-version = "0.4.28"
+version = "0.4.29"
 dependencies = [
  "anyhow",
  "brotli-decompressor",
@@ -979,6 +993,7 @@ dependencies = [
  "serde_json",
  "sha2",
  "svgtypes",
+ "sysinfo",
  "tempfile",
  "thiserror",
  "tracing",
@@ -1021,9 +1036,9 @@ dependencies = [
 
 [[package]]
 name = "katana-svg-engine"
-version = "0.4.54"
+version = "0.4.55"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c8d3ba8243d49b22894810882897bcd5eeb82388e15310c9d1ea1cae12804655"
+checksum = "29a1057c397ef3fdd28b4b3fc4dff35ef0a045863f38aa1e1d33668ebab3fc4c"
 dependencies = [
  "base64",
  "bytemuck",
@@ -1232,6 +1247,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "ntapi"
+version = "0.4.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "c3b335231dfd352ffb0f8017f3b6027a4917f7df785ea2143d8af2adc66980ae"
+dependencies = [
+ "winapi",
+]
+
+[[package]]
 name = "num-traits"
 version = "0.2.19"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1293,6 +1317,16 @@ checksum = "e3e0adef53c21f888deb4fa59fc59f7eb17404926ee8a6f59f5df0fd7f9f3272"
 dependencies = [
  "bitflags",
  "objc2",
+]
+
+[[package]]
+name = "objc2-io-kit"
+version = "0.3.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "33fafba39597d6dc1fb709123dfa8289d39406734be322956a69f0931c73bb15"
+dependencies = [
+ "libc",
+ "objc2-core-foundation",
 ]
 
 [[package]]
@@ -1909,6 +1943,20 @@ dependencies = [
  "proc-macro2",
  "quote",
  "syn 3.0.10",
+]
+
+[[package]]
+name = "sysinfo"
+version = "0.40.5"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "0ebe31c61260d7bc4bfc204a2d096c428a4c9ef59ca48bfa693d17fec4f129ad"
+dependencies = [
+ "libc",
+ "memchr",
+ "ntapi",
+ "objc2-core-foundation",
+ "objc2-io-kit",
+ "windows",
 ]
 
 [[package]]

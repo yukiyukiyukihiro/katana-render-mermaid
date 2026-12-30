@@ -1,8 +1,8 @@
 {
-  "packageName": "katana-render-mermaid",
-  "binaryName": "mermaid",
+  "packageName": "katana-mermaid-score-cli",
+  "binaryName": "mermaid-score",
   "buildRecipe": "mermaid-build",
-  "packageManifestPath": "Cargo.toml",
-  "targetName": "mermaid",
-  "targetSourcePath": "src/bin/mermaid.rs"
+  "packageManifestPath": "crates/katana-mermaid-score-cli/Cargo.toml",
+  "targetName": "mermaid-score",
+  "targetSourcePath": "crates/katana-mermaid-score-cli/src/main.rs"
 }
