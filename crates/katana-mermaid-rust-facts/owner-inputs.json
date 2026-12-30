@@ -8,7 +8,7 @@
   "rustInputs": [
     {
       "logical": "crates/katana-render-runtime/src/markdown/diagram_js_runtime.rs",
-      "path": "target/rust-facts-registry/katana-diagram-bridge/0.1.28/src/diagram_js_runtime.rs",
+      "path": "target/rust-facts-registry/katana-diagram-bridge/0.1.29/src/diagram_js_runtime.rs",
       "sha256": "1d8e2b4b41df71937c40ba300037ff4d2901912ae1be0f2e49b3ad207e449f7b"
     },
     {
