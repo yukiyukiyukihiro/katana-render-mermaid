@@ -73,4 +73,4 @@ jobs:
         if: matrix.platform == 'Linux x64' && runner.os == 'Linux'
         run: cargo test --locked --lib -- --exact markdown::mermaid_renderer::js_runtime::geometry_contract::coverage_gap_tests::c4::c4_deployment_rejects_missing_real_labels
       - if: *run-tests
-        run: cargo test --locked --all-targets --all-features -- --test-threads=1
+        run: cargo test --locked --all-targets --all-features -- --test-threads=1 --show-output

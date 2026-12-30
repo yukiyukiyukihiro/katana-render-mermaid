@@ -13,6 +13,8 @@ use std::{
 
 #[path = "../src/bin/mermaid/diagram_source.rs"]
 mod diagram_source;
+#[path = "node_support/metrics.rs"]
+mod metrics;
 mod node_support;
 type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 

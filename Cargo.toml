@@ -78,6 +78,7 @@ sha2 = "0.11"
 katana-js-runtime = { version = "0.1.4", optional = true }
 
 [dev-dependencies]
+sysinfo = { version = "0.40.5", default-features = false, features = ["system"] }
 image = { version = "0.25", default-features = false, features = ["png"] }
 katana-render-support = { version = "=0.1.1", features = ["test-support"] }
 katana-svg-engine = { version = "0.4.54", features = ["test-support"] }
