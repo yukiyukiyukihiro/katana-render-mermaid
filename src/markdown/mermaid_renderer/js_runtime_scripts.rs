@@ -8,23 +8,18 @@ pub(super) struct MermaidRuntimeScripts;
 impl MermaidRuntimeScripts {
     #[cfg(feature = "node")]
     pub(super) fn packaged(bundle: &str) -> Vec<(&'static str, &str)> {
-        Self::libraries(bundle, MERMAID_ZENUML_RUNTIME, true)
-    }
-
-    fn libraries<'a>(
-        bundle: &'a str,
-        zenuml_bundle: &'a str,
-        zenuml: bool,
-    ) -> Vec<(&'static str, &'a str)> {
-        let mut scripts = vec![
+        vec![
             ("mermaid-runtime.min.js", MERMAID_RUNTIME),
             ("mermaid.min.js", bundle),
-            ("mermaid-zenuml.min.js", zenuml_bundle),
-        ];
-        if zenuml {
-            scripts.push(("zenuml-runtime.min.js", ZENUML_RUNTIME));
-        }
-        scripts
+        ]
+    }
+
+    #[cfg(feature = "node")]
+    pub(super) fn zenuml() -> Vec<(&'static str, &'static str)> {
+        vec![
+            ("mermaid-zenuml.min.js", MERMAID_ZENUML_RUNTIME),
+            ("zenuml-runtime.min.js", ZENUML_RUNTIME),
+        ]
     }
 
     #[cfg(feature = "embedded-v8")]
@@ -48,10 +43,17 @@ impl MermaidRuntimeScripts {
         request_json: &str,
         uses_zenuml_runtime: bool,
     ) -> Vec<DiagramRuntimeScript<'a>> {
-        let mut scripts: Vec<_> = Self::libraries(bundle, zenuml_bundle, uses_zenuml_runtime)
-            .into_iter()
-            .map(|(name, source)| DiagramRuntimeScript::borrowed(name, source))
-            .collect();
+        let mut scripts = vec![
+            DiagramRuntimeScript::borrowed("mermaid-runtime.min.js", MERMAID_RUNTIME),
+            DiagramRuntimeScript::borrowed("mermaid.min.js", bundle),
+            DiagramRuntimeScript::borrowed("mermaid-zenuml.min.js", zenuml_bundle),
+        ];
+        if uses_zenuml_runtime {
+            scripts.push(DiagramRuntimeScript::borrowed(
+                "zenuml-runtime.min.js",
+                ZENUML_RUNTIME,
+            ));
+        }
         scripts.push(DiagramRuntimeScript::owned(
             "render-mermaid.js",
             render_script(request_json),

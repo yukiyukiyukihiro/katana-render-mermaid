@@ -1,3 +1,4 @@
+use super::super::js_runtime_scripts::MermaidRuntimeScripts;
 use super::bridge;
 use serde::Serialize;
 use serde_json::Value;
@@ -10,6 +11,13 @@ const FRAME_LIMIT: u64 = 64 * 1024 * 1024;
 pub(super) struct Channel<W: Write = ChildStdin, R: Read = ChildStdout> {
     input: BufWriter<W>,
     output: BufReader<R>,
+    zenuml_sent: bool,
+}
+
+#[derive(Serialize)]
+struct RenderMessage<'a> {
+    request: &'a Value,
+    plugins: Option<Vec<(&'static str, &'static str)>>,
 }
 
 #[derive(serde::Deserialize)]
@@ -29,6 +37,7 @@ impl<W: Write, R: Read> Channel<W, R> {
         Self {
             input: BufWriter::new(input),
             output: BufReader::new(output),
+            zenuml_sent: false,
         }
     }
 
@@ -50,7 +59,13 @@ impl<W: Write, R: Read> Channel<W, R> {
     }
 
     pub(super) fn render(&mut self, request: &Value) -> Result<String, String> {
-        self.write(request)?;
+        /* WHY: 大きなZenUMLプラグインは同じワーカーへの初回のZenUML要求だけで転送する。 */
+        let send_plugins = !self.zenuml_sent && request["diagramType"] == "zenuml";
+        self.write(&RenderMessage {
+            request,
+            plugins: send_plugins.then(MermaidRuntimeScripts::zenuml),
+        })?;
+        self.zenuml_sent |= send_plugins;
         loop {
             let mut frame = self.read()?;
             if let Some(Value::String(svg)) = frame.get_mut("svg").map(Value::take) {

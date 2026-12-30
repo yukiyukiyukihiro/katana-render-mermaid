@@ -64,20 +64,26 @@ function contextFor(names) {
   return context;
 }
 
+function compile(sources) {
+  return sources.map(([filename, source]) => new vm.Script(source, { filename }));
+}
+
 async function main() {
   send({ version: process.version, executable: process.execPath });
   const { scripts, names } = receive();
-  const compiled = scripts.map(([filename, source]) =>
-    ({ filename, script: new vm.Script(source, { filename }) }));
+  const core = compile(scripts);
+  let zenuml;
   send({ ready: true });
   for (;;) {
-    const request = receive();
+    const { request, plugins } = receive();
     try {
       // 同じコンパイル結果を使い、DOMとテーマは描画ごとに作り直す。
       const context = contextFor(names);
-      for (const { filename, script } of compiled) {
-        if (filename === "zenuml-runtime.min.js" && request.diagramType !== "zenuml") continue;
-        script.runInContext(context);
+      for (const script of core) script.runInContext(context);
+      if (request.diagramType === "zenuml") {
+        if (plugins) zenuml = compile(plugins);
+        if (!zenuml) throw new Error("Missing ZenUML scripts");
+        for (const script of zenuml) script.runInContext(context);
       }
       const svg = await context.katanaRunMermaidRuntime(request);
       send({ svg });

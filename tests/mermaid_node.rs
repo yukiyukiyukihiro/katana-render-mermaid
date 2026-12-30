@@ -116,3 +116,19 @@ fn full_c4_runs_under_the_normal_node_deadline() -> Result<(), Box<dyn std::erro
     );
     Ok(())
 }
+
+#[test]
+fn lazy_zenuml_is_available_across_contexts() -> Result<(), RenderError> {
+    let node = NodeMermaidRenderer::new(executable(), Duration::from_secs(30))?;
+    for source in [
+        "graph TD; A-->B",
+        "zenuml\ntitle Order Service {}\n@Actor Client\nClient.method()",
+        "graph TD; C-->D",
+        "zenuml\nA->B: Hello",
+    ] {
+        let out = node.render(&input(source))?;
+        assert!(out.svg.contains("<svg") && out.width > 0.0 && out.height > 0.0);
+        assert!(out.diagnostics.errors.is_empty());
+    }
+    Ok(())
+}
