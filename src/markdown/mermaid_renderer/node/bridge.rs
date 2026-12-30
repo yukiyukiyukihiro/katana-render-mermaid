@@ -135,3 +135,7 @@ fn fragments(args: &[Value]) -> Reply {
     );
     Ok(Some(result))
 }
+
+#[cfg(test)]
+#[path = "bridge_tests.rs"]
+mod tests;

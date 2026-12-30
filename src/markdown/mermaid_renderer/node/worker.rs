@@ -22,14 +22,7 @@ impl Worker {
         let identity = process.exchange(deadline, |pipe| {
             pipe.initialize(MermaidRuntimeScripts::packaged(source))
         })?;
-        let actual = identity
-            .executable
-            .canonicalize()
-            .map_err(|e| e.to_string())?;
-        if actual != path.canonicalize().map_err(|e| e.to_string())? || identity.version.is_empty()
-        {
-            return Err("Unexpected Node.js executable or missing version".into());
-        }
+        Self::verify(&identity, path)?;
         Ok(Self {
             process,
             identity,
@@ -37,15 +30,28 @@ impl Worker {
         })
     }
 
+    fn verify(identity: &Identity, path: &Path) -> Result<(), String> {
+        let actual = identity
+            .executable
+            .canonicalize()
+            .map_err(super::process::io_error)?;
+        if actual != path.canonicalize().map_err(super::process::io_error)?
+            || identity.version.is_empty()
+        {
+            return Err("Unexpected Node.js executable or missing version".into());
+        }
+        Ok(())
+    }
+
     pub(super) fn is_current(&mut self, path: &Path) -> Result<bool, String> {
         Ok(self.process.alive()?
             && self.modified == Self::modified(path)?
-            && path.canonicalize().map_err(|e| e.to_string())?
+            && path.canonicalize().map_err(super::process::io_error)?
                 == self
                     .identity
                     .executable
                     .canonicalize()
-                    .map_err(|e| e.to_string())?)
+                    .map_err(super::process::io_error)?)
     }
 
     fn modified(path: &Path) -> Result<SystemTime, String> {

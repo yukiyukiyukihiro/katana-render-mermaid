@@ -48,9 +48,13 @@ impl HostProcess {
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::null());
-        let mut child = command
+        let child = command
             .spawn()
             .map_err(|e| format!("Cannot start Node.js ({}): {e}", path.display()))?;
+        Self::connect(child)
+    }
+
+    fn connect(mut child: Child) -> Result<Self, String> {
         match (child.stdin.take(), child.stdout.take()) {
             (Some(input), Some(output)) => Ok(Self {
                 child,
@@ -66,7 +70,7 @@ impl HostProcess {
         self.child
             .try_wait()
             .map(|exit| exit.is_none())
-            .map_err(|e| e.to_string())
+            .map_err(io_error)
     }
 
     pub(super) fn exchange<T: Send>(
@@ -84,7 +88,7 @@ impl HostProcess {
                 .spawn_scoped(scope, move || {
                     let _ = send.send(call(channel));
                 })
-                .map_err(|e| e.to_string())?;
+                .map_err(io_error)?;
             receive_result(receive, deadline, child)
         })
     }
@@ -116,14 +120,17 @@ fn receive_result<T>(
         }
     }
 }
-fn stop(child: &mut Child) {
-    if let Err(error) = child.kill() {
-        tracing::debug!(%error,"Node.js worker already stopped");
-    }
-    if let Err(error) = child.wait() {
-        tracing::warn!(%error,"Cannot reap Node.js worker");
-    }
+pub(super) fn io_error(error: std::io::Error) -> String {
+    error.to_string()
 }
+
+fn stop(child: &mut Child) {
+    /* WHY: 終了済みとの競合でもwaitを省略せず、終了要求と回収の両方の結果を残す。 */
+    let killed = child.kill();
+    let reaped = child.wait();
+    tracing::debug!(pid = child.id(), ?killed, ?reaped, "Stopped Node.js worker");
+}
+
 impl Drop for HostProcess {
     fn drop(&mut self) {
         stop(&mut self.child);

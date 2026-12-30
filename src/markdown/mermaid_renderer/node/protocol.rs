@@ -7,9 +7,9 @@ use std::process::{ChildStdin, ChildStdout};
 
 const FRAME_LIMIT: u64 = 64 * 1024 * 1024;
 
-pub(super) struct Channel {
-    input: BufWriter<ChildStdin>,
-    output: BufReader<ChildStdout>,
+pub(super) struct Channel<W: Write = ChildStdin, R: Read = ChildStdout> {
+    input: BufWriter<W>,
+    output: BufReader<R>,
 }
 
 #[derive(serde::Deserialize)]
@@ -24,8 +24,8 @@ struct Bootstrap<'a> {
     scripts: Vec<(&'static str, &'a str)>,
 }
 
-impl Channel {
-    pub(super) fn new(input: ChildStdin, output: ChildStdout) -> Self {
+impl<W: Write, R: Read> Channel<W, R> {
+    pub(super) fn new(input: W, output: R) -> Self {
         Self {
             input: BufWriter::new(input),
             output: BufReader::new(output),
@@ -95,3 +95,7 @@ impl Channel {
         Ok(value)
     }
 }
+
+#[cfg(test)]
+#[path = "protocol_tests.rs"]
+mod tests;
