@@ -7,11 +7,13 @@ pub(super) struct MermaidRuntimeScripts;
 
 impl MermaidRuntimeScripts {
     #[cfg(feature = "node")]
-    pub(super) fn packaged(bundle: &str) -> Vec<(&'static str, &str)> {
-        vec![
+    pub(super) fn packaged(bytes: &[u8]) -> Result<Vec<(&'static str, &str)>, String> {
+        let bundle =
+            std::str::from_utf8(bytes).map_err(|e| format!("Mermaid bundle is not UTF-8: {e}"))?;
+        Ok(vec![
             ("mermaid-runtime.min.js", MERMAID_RUNTIME),
             ("mermaid.min.js", bundle),
-        ]
+        ])
     }
 
     #[cfg(feature = "node")]

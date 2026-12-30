@@ -16,12 +16,9 @@ impl Worker {
     pub(super) fn start(path: &Path, deadline: &Deadline<'_>) -> Result<Self, String> {
         deadline.remaining()?;
         let modified = Self::modified(path)?;
+        let scripts = MermaidRuntimeScripts::packaged(RuntimeAsset::mermaid().bytes()?)?;
         let mut process = HostProcess::start(path)?;
-        let source =
-            std::str::from_utf8(RuntimeAsset::mermaid().bytes()?).map_err(|e| e.to_string())?;
-        let identity = process.exchange(deadline, |pipe| {
-            pipe.initialize(MermaidRuntimeScripts::packaged(source))
-        })?;
+        let identity = process.exchange(deadline, |pipe| pipe.initialize(scripts))?;
         Self::verify(&identity, path)?;
         Ok(Self {
             process,

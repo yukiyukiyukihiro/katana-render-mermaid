@@ -128,3 +128,6 @@ fn inconsistent_node_identity_is_rejected() {
     id.executable = executable.with_file_name("missing-katana-node");
     assert!(Worker::verify(&id, &executable).is_err());
 }
+
+#[path = "worker_identity_tests.rs"]
+mod identity;

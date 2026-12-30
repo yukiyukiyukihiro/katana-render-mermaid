@@ -52,3 +52,42 @@ fn startup_reports_the_selected_path_and_io_errors() {
     let issue = std::io::Error::other("startup unavailable");
     assert_eq!(super::io_error(issue), "startup unavailable");
 }
+
+#[test]
+fn cancelled_exchange_does_not_write_a_message() -> Result<(), String> {
+    let mut process = HostProcess::start(&super::super::test_node::executable())?;
+    let cancelled = AtomicBool::new(true);
+    let deadline = Deadline::new(Duration::from_secs(10), &cancelled);
+    let result = process.exchange(&deadline, |_| Ok(()));
+    assert_eq!(result.unwrap_err(), "Node.js render cancelled");
+    assert!(process.alive()?);
+    Ok(())
+}
+
+#[test]
+fn receive_requires_both_a_result_and_an_active_request() -> Result<(), String> {
+    let cancel = AtomicBool::new(false);
+    let deadline = Deadline::new(Duration::from_secs(10), &cancel);
+    let mut process = HostProcess::start(&super::super::test_node::executable())?;
+    let (send, receive) = mpsc::channel::<Result<(), String>>();
+    send.send(Ok(())).map_err(|e| e.to_string())?;
+    receive_result(receive, &deadline, &mut process.child)?;
+    cancel.store(true, std::sync::atomic::Ordering::Release);
+    let (_send, receive) = mpsc::channel::<Result<(), String>>();
+    let err = receive_result(receive, &deadline, &mut process.child).unwrap_err();
+    assert_eq!(err, "Node.js render cancelled");
+    assert!(!process.alive()?);
+    Ok(())
+}
+
+#[test]
+fn silent_worker_is_reaped_when_input_stays_open_past_deadline() -> Result<(), String> {
+    let mut process = HostProcess::start(&super::super::test_node::executable())?;
+    let cancel = AtomicBool::new(false);
+    let deadline = Deadline::new(Duration::from_millis(25), &cancel);
+    let (_sender, receive) = mpsc::channel::<Result<(), String>>();
+    let err = receive_result(receive, &deadline, &mut process.child).unwrap_err();
+    assert_eq!(err, "Node.js render timed out");
+    assert!(!process.alive()?);
+    Ok(())
+}
