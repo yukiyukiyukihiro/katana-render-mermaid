@@ -4,7 +4,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 static MERMAID_SVG_RENDER_SEQUENCE: AtomicU64 = AtomicU64::new(1);
 
 impl MermaidRenderOps {
-    pub(super) fn unique_svg_instance(svg: String) -> String {
+    pub(in crate::markdown::mermaid_renderer) fn unique_svg_instance(svg: String) -> String {
         let Some(root_id) = Self::root_svg_id(&svg) else {
             return svg;
         };

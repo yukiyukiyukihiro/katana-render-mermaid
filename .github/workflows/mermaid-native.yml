@@ -58,6 +58,13 @@ jobs:
       - name: Install Linux fonts and font libraries
         if: matrix.platform == 'Linux x64' && runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install --yes fonts-ipafont-gothic fonts-noto-cjk libfontconfig-dev libfreetype-dev
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: *run-tests
+        with:
+          node-version-file: .node-version
+      - name: Check the host-selected Node.js renderer without embedded V8
+        if: *run-tests
+        run: cargo test --locked --no-default-features --features node --all-targets
       - if: *run-tests
         run: cargo fmt --all -- --check
       - if: *run-tests

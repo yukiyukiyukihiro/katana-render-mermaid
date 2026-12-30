@@ -7,6 +7,7 @@
 //! It receives already-classified input strings and does not parse Markdown ASTs.
 //! HTML, Draw.io, PlantUML, and MathJax ownership remains outside this candidate.
 
+#[cfg(feature = "embedded-v8")]
 pub use katana_diagram_bridge::private_v8;
 
 pub use katana_svg_engine::{resvg, usvg};
@@ -19,10 +20,13 @@ pub mod resource_bytes {
 pub mod system {
     pub use katana_render_support::process::ProcessService;
 }
-pub use renderer::{
-    MermaidRenderer, RenderError, RenderInput, RenderOutput, Renderer, RuntimePathResolver,
-};
+#[cfg(feature = "node")]
+pub use markdown::mermaid_renderer::NodeMermaidRenderer;
+#[cfg(feature = "embedded-v8")]
+pub use renderer::{MermaidRenderer, RuntimePathResolver};
+pub use renderer::{RenderError, RenderInput, RenderOutput, Renderer};
 
+#[cfg(feature = "embedded-v8")]
 pub mod v8_script {
     pub use katana_diagram_bridge::v8_script::ScriptCompiler;
 }

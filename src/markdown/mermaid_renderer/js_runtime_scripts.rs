@@ -1,9 +1,33 @@
+#[cfg(feature = "embedded-v8")]
 use super::diagram_type::MermaidDiagramType;
+#[cfg(feature = "embedded-v8")]
 use crate::markdown::diagram_js_runtime::DiagramRuntimeScript;
 
 pub(super) struct MermaidRuntimeScripts;
 
 impl MermaidRuntimeScripts {
+    #[cfg(feature = "node")]
+    pub(super) fn packaged(bundle: &str) -> Vec<(&'static str, &str)> {
+        Self::libraries(bundle, MERMAID_ZENUML_RUNTIME, true)
+    }
+
+    fn libraries<'a>(
+        bundle: &'a str,
+        zenuml_bundle: &'a str,
+        zenuml: bool,
+    ) -> Vec<(&'static str, &'a str)> {
+        let mut scripts = vec![
+            ("mermaid-runtime.min.js", MERMAID_RUNTIME),
+            ("mermaid.min.js", bundle),
+            ("mermaid-zenuml.min.js", zenuml_bundle),
+        ];
+        if zenuml {
+            scripts.push(("zenuml-runtime.min.js", ZENUML_RUNTIME));
+        }
+        scripts
+    }
+
+    #[cfg(feature = "embedded-v8")]
     pub(super) fn build<'a>(
         bundle: &'a str,
         request_json: &str,
@@ -17,23 +41,17 @@ impl MermaidRuntimeScripts {
         )
     }
 
+    #[cfg(feature = "embedded-v8")]
     fn build_scripts<'a>(
         bundle: &'a str,
         zenuml_bundle: &'a str,
         request_json: &str,
         uses_zenuml_runtime: bool,
     ) -> Vec<DiagramRuntimeScript<'a>> {
-        let mut scripts = vec![
-            DiagramRuntimeScript::borrowed("mermaid-runtime.min.js", MERMAID_RUNTIME),
-            DiagramRuntimeScript::borrowed("mermaid.min.js", bundle),
-            DiagramRuntimeScript::borrowed("mermaid-zenuml.min.js", zenuml_bundle),
-        ];
-        if uses_zenuml_runtime {
-            scripts.push(DiagramRuntimeScript::borrowed(
-                "zenuml-runtime.min.js",
-                ZENUML_RUNTIME,
-            ));
-        }
+        let mut scripts: Vec<_> = Self::libraries(bundle, zenuml_bundle, uses_zenuml_runtime)
+            .into_iter()
+            .map(|(name, source)| DiagramRuntimeScript::borrowed(name, source))
+            .collect();
         scripts.push(DiagramRuntimeScript::owned(
             "render-mermaid.js",
             render_script(request_json),
@@ -41,7 +59,7 @@ impl MermaidRuntimeScripts {
         scripts
     }
 
-    #[cfg(test)]
+    #[cfg(all(test, feature = "embedded-v8"))]
     fn build_with_zenuml<'a>(
         bundle: &'a str,
         zenuml_bundle: &'a str,
@@ -56,11 +74,12 @@ impl MermaidRuntimeScripts {
     }
 }
 
+#[cfg(feature = "embedded-v8")]
 fn render_script(request_json: &str) -> String {
     format!("katanaRunMermaidRuntime({request_json});")
 }
 
-#[cfg(test)]
+#[cfg(all(test, feature = "embedded-v8"))]
 fn request_uses_zenuml_runtime(request_json: &str) -> bool {
     let value = match serde_json::from_str::<serde_json::Value>(request_json) {
         Ok(value) => value,
@@ -87,20 +106,20 @@ const MERMAID_ZENUML_RUNTIME: &str =
     include_str!(concat!(env!("OUT_DIR"), "/mermaid-zenuml.min.js"));
 const ZENUML_RUNTIME: &str = include_str!("../diagram_runtime/generated/zenuml-runtime.min.js");
 
-#[cfg(test)]
+#[cfg(all(test, feature = "embedded-v8"))]
 #[path = "js_runtime_scripts_class_tests.rs"]
 mod class_tests;
-#[cfg(test)]
+#[cfg(all(test, feature = "embedded-v8"))]
 #[path = "js_runtime_scripts_entrypoint_tests.rs"]
 mod entrypoint_tests;
-#[cfg(test)]
+#[cfg(all(test, feature = "embedded-v8"))]
 #[path = "js_runtime_scripts_svg_tests.rs"]
 mod svg_tests;
 
-#[cfg(test)]
+#[cfg(all(test, feature = "embedded-v8"))]
 #[path = "js_runtime_scripts_contract_tests.rs"]
 mod tests;
 
-#[cfg(test)]
+#[cfg(all(test, feature = "embedded-v8"))]
 #[path = "js_runtime_scripts_raw_geometry_tests.rs"]
 mod raw_geometry_tests;
